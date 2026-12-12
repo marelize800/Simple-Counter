@@ -1,9 +1,9 @@
 import streamlit as st
-from lib.db_handler import add_user
+import time
 
-st.title('Nothing to see here')
-# st.text('Configure pricing,quantities and more')
-# st.divider()
+st.title('Configure')
+st.text('Configure pricing,quantities and more')
+st.divider()
 st.markdown('''
 	<style>
 	.stApp{
@@ -39,12 +39,20 @@ st.markdown('''
 	}
 	</style>''',unsafe_allow_html=True)
 
+st.subheader('Whats your goal this month?')
+with st.form('set-goal'):
+	goal_value = st.number_input('Goal',step=10)
+	if st.form_submit_button('Set my goal'):
+		st.session_state.goal = goal_value
+		st.balloons()
+		time.sleep(2)
+		st.rerun()
 
-# st.subheader('Add user')
-# with st.expander('User Info'):
-# 	with st.form('add_user',border=False):
-# 		name = st.text_input('User Name:')
-# 		qty = st.number_input('How Many Cups: ')
-# 		if st.form_submit_button('Add User'):
-# 			add_user(name,qty)
-# 			st.balloons()
+st.subheader('Whats your price per cup this month?')
+with st.form('cup-price'):
+	cup_price = st.number_input('Price',step=1)
+	if st.form_submit_button('Set my price'):
+		st.session_state.price = cup_price
+		st.balloons()
+		time.sleep(2)
+		st.rerun()
