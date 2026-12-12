@@ -5,7 +5,12 @@ import pandas as pd
 from datetime import datetime
 import sqlite3 as sq
 
-st.session_state.price = 5
+if 'price' not in st.session_state:
+	st.session_state.price = 5
+if 'goal' not in st.session_state:
+	st.session_state.goal = 1
+if 'goal_reached' not in st.session_state:
+	st.session_state.goal_reached = False
 
 st.markdown('''
 	<style>
@@ -66,7 +71,7 @@ st.divider()
 c1,c2 = st.columns(2)
 with c1.container(border=True):
 	st.subheader('Current balance')
-	money = sum(row[2] for row in data)*5
+	money = sum(row[2] for row in data)*st.session_state.price
 	st.metric('Rand', f'R {money}.00')
 
 with c2.container(border=True):
@@ -76,12 +81,16 @@ with c2.container(border=True):
 
 with st.container(border=True):
 	st.subheader('Savings Goal')
-	goal = 1900
 	c1,c2 = st.columns(2,vertical_alignment='center')
-	current = sum(row[2] for row in data)*5
-	cur = int((current/goal)*100)
-	c1.subheader(f'R {current} / R {goal}')
+	current = sum(row[2] for row in data)*st.session_state.price
+	cur = round((current/st.session_state.goal)*100,1)
+	c1.subheader(f'R {current} / R {st.session_state.goal}')
 	c2.metric('Goal %',value=cur)
+	if current >= st.session_state.goal:
+		if not st.session_state.goal_reached:
+			st.toast('You reached your goal')
+			st.balloons()
+			st.session_state.goal_reached = True
 
 st.header('Customers')
 with st.container(border=True, key='customer_card_1'):
@@ -131,5 +140,7 @@ if st.button("RESET",key='reset'):
 	names = ['Francois','Andre','Marelize']
 	for name in names:
 		update(name,0)
+		st.session_state.goal = 1
+		st.session_state.goal_reached = False
 	st.info('Data reset.')
 	st.rerun()
